@@ -6,6 +6,8 @@
 class User {
     std::string username, password;
     int followers;
+    int posts = rand()%100 + 1;
+    int likes = rand()%1001;
     bool streaming, isRegistered, hasRestriction;
     std::vector<User> visitors;
     std::vector<std::string> blockedList, followersList;
@@ -19,7 +21,7 @@ class User {
         for (int i = 0; i < followersList.size(); i++)
             if (followersList[i] == other.getUsername()) {
                 followersList.erase(followersList.begin() + i);
-                std::cout<<"Unfollowed " << username << " successfully!\n"; followers--;
+                std::cout<<"Successfully unfollowed " << username << "!\n"; followers--;
             }
     } // mzia will be following zezva, but it would be better to have clean code so in public methods I reversed roles, it is zezva who follows mzia
     void visitedBy(const User& other) { visitors.push_back(other); }
@@ -31,6 +33,13 @@ class User {
         return false;
     } // It is here because who blocked who is confidential, one shouldn't have access to this
     bool isDefUsernameTaken() { for (const std::string& username : defaultUsernames) if (username == this->username) return true; return false; }
+    void inputValidation(int& option) {
+        while (!(std::cin >> option)) {
+            std::cout << "[Error] Invalid input.\nPlease, note that input should be an integer 1 (if Yes) or 0 (if No).\nTry again: ";
+            std::cin.clear();
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        }
+    }
 public:
     User() : username(defaultUsername()), password(""), followers(0), streaming(false), isRegistered(false), hasRestriction(false) {}
     User(const std::string& username, const std::string& password) : username(username), password(password), followers(0), hasRestriction(false), isRegistered(true) { usernames.push_back(username); }
@@ -48,13 +57,15 @@ public:
         other.visitedBy(*this);
         other.print();
         int option;
+        for (const std::string& follower : other.followersList)
+            if (follower == username) {
+                std::cout<<"Would you like to unfollow "<<other.getUsername()<<"? [Y:1/N:0]\n>";
+                inputValidation(option);
+                if (option == 1) { unfollow(other); return; }
+            }
         std::cout<<"Would you like to follow "<<other.getUsername()<<"? [Y:1/N:0]\n>";
-        while (!(std::cin >> option)) {
-            std::cout << "[Error] Invalid input.\nPlease, note that input should be an integer 1 (if Yes) or 0 (if No).\nTry again: ";
-            std::cin.clear();
-            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-        }
-        option == 1 ? follow(other) : unfollow(other);
+        inputValidation(option);
+        if (option == 1) follow(other);
     }
     void block(const User& other) { if (!isBlocked(other)) blockedList.push_back(other.getUsername()); } // I mean, why not implement this
     void unblock(const User& other) {
@@ -124,28 +135,37 @@ public:
             else { hasRestriction = true; streaming = false;}
         }
     }
+    void stalk(User& other) {
+        if (!isRegistered) other.print();
+        else {if (!isBlocked(other)) this->visit(other);} // Gotta catch sneaky users who tryna stalk with accounts signed in
+    }
     void print() {
         std::cout<<"============\n";
-        std::cout<<"Username: "<<this->username<<std::endl;
-        std::cout<<"Followers: "<<this->followers<<std::endl;
-        std::cout<<"Visitors: "<<visitors.size()<<std::endl;
+        std::cout<<"Username: @"<< this->username <<std::endl;
+        std::cout<<"Followers: "<< this->followers <<std::endl;
+        std::cout<<"Visitors: "<< visitors.size() <<std::endl;
+        std::cout<<"Posts: "<< posts;
+        std::cout<<"| Likes: "<< likes <<std::endl;
         std::cout<<"============\n";
     }
 };
 std::vector<std::string> User::usernames, User::defaultUsernames;
 int main() {
     srand(time(NULL));
-    /*User aurelianoBuendia("elColonel", "remediosForever");
+    User aurelianoBuendia("elColonel", "remediosForever");
     User remediosMoscote("remediosYoung", "angelOfMacondo");
+    User aurelianoBuendiaSpam;
+    aurelianoBuendiaSpam.stalk(remediosMoscote);
+    aurelianoBuendiaSpam.stalk(remediosMoscote);
     aurelianoBuendia.visit(remediosMoscote);
     remediosMoscote.block(aurelianoBuendia);
     aurelianoBuendia.visit(remediosMoscote);
     remediosMoscote.unblock(aurelianoBuendia);
     aurelianoBuendia.visit(remediosMoscote);
-    remediosMoscote.seeVisitors();*/
-    User melquiades;
+    remediosMoscote.seeVisitors();
+    /*User melquiades;
     User joseArcadio("JoseArcadio","macondo123");
     melquiades.registration();
-    joseArcadio.changePassword();
+    joseArcadio.changePassword();*/
     return 0;
 }
