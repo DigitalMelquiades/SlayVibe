@@ -6,7 +6,7 @@
 class User {
     std::string username, password;
     int followers;
-    int posts = rand()%100 + 1;
+    int posts = rand()%100 + 1; // declared it seperately so every time someone visits others profile follower count or posts count won't change
     int likes = rand()%1001;
     bool streaming, isRegistered, hasRestriction;
     std::vector<User> visitors;
@@ -41,7 +41,7 @@ class User {
         }
     }
 public:
-    User() : username(defaultUsername()), password(""), followers(0), streaming(false), isRegistered(false), hasRestriction(false) {}
+    User() : username(defaultUsername()), password(""), followers(0), streaming(false), isRegistered(false), hasRestriction(false) { posts = 0; likes = 0; }
     User(const std::string& username, const std::string& password) : username(username), password(password), followers(0), hasRestriction(false), isRegistered(true) { usernames.push_back(username); }
     ~User(){}
     std::string defaultUsername() {
@@ -61,7 +61,8 @@ public:
             if (follower == username) {
                 std::cout<<"Would you like to unfollow "<<other.getUsername()<<"? [Y:1/N:0]\n>";
                 inputValidation(option);
-                if (option == 1) { unfollow(other); return; }
+                if (option == 1) { unfollow(other); }
+                return;
             }
         std::cout<<"Would you like to follow "<<other.getUsername()<<"? [Y:1/N:0]\n>";
         inputValidation(option);
@@ -97,6 +98,7 @@ public:
         } while (!isValidPassword() || oldPassword == password);
         std::cout<<"Successfully changed the password!\n";
     }
+    void setFollowers(const int& followers) { this->followers = followers; }
     void seeVisitors() const {
         std::cout<<"Visitors:\n";
         int it = 0;
@@ -124,15 +126,21 @@ public:
         }
     }
     void goLive() {
-        if (!hasRestriction){ std::cout<<"[Error] "<<username<<" has restriction to go to live!\n"; return; }
+        // Like how on earth I should use percentage of followers if default value is 0? One approach is to give user who starts the live +100 followers in this function
+        // The other is to create accounts that was already existing with followers, but then I will have to implement setFollowers, and task also asks for setters so I think it would be valid to add such method
+        if (hasRestriction){ std::cout<<"[Error] "<<username<<" has restriction to go to live!\n"; return; }
         if (streaming) { std::cout<<"[Error] unable to start live "<<username<<" is in live already!\n"; return; }
         streaming = true;
         int increaseViews = rand()%2;
         if (increaseViews == 1) followers += followers*(rand() % 36+5)/100;
         else {
             int num = rand()%31;
-            if (num <= 25) followers -= (rand() % 31)*followers/100;
-            else { hasRestriction = true; streaming = false;}
+            if (num <= 25) followers -= (num)*followers/100;
+            else {
+                followers -= (num)*followers/100;
+                std::cout<<"[Warning] "<<username<<" got restricted for violating app rules!\n";
+                hasRestriction = true; streaming = false;
+            }
         }
     }
     void stalk(User& other) {
@@ -152,9 +160,14 @@ public:
 std::vector<std::string> User::usernames, User::defaultUsernames;
 int main() {
     srand(time(NULL));
+    // This is elite level storytelling
     User aurelianoBuendia("elColonel", "remediosForever");
     User remediosMoscote("remediosYoung", "angelOfMacondo");
     User aurelianoBuendiaSpam;
+    aurelianoBuendiaSpam.print();
+    aurelianoBuendia.print();
+    remediosMoscote.print();
+    /*// Stalk-block-visit testing
     aurelianoBuendiaSpam.stalk(remediosMoscote);
     aurelianoBuendiaSpam.stalk(remediosMoscote);
     aurelianoBuendia.visit(remediosMoscote);
@@ -162,8 +175,16 @@ int main() {
     aurelianoBuendia.visit(remediosMoscote);
     remediosMoscote.unblock(aurelianoBuendia);
     aurelianoBuendia.visit(remediosMoscote);
-    remediosMoscote.seeVisitors();
-    /*User melquiades;
+    remediosMoscote.seeVisitors();*/
+
+    /*// Testing goLive
+    remediosMoscote.setFollowers(100);
+    remediosMoscote.goLive();
+    remediosMoscote.print();
+    remediosMoscote.goLive();*/
+
+    /*// Registrasion testing
+    User melquiades;
     User joseArcadio("JoseArcadio","macondo123");
     melquiades.registration();
     joseArcadio.changePassword();*/
