@@ -2,8 +2,9 @@
 #include <vector>
 #include <ctime>
 #include <limits>
+#include "SlayVibe.h"
 // I don't use namespace std, not because I use ChatGPT, no, cuz I am that cool
-class User {
+/*class User {
     std::string username, password;
     int followers;
     int posts = rand()%100 + 1; // declared it seperately so every time someone visits others profile follower count or posts count won't change
@@ -156,7 +157,7 @@ public:
         std::cout<<"| Likes: "<< likes <<std::endl;
         std::cout<<"============\n";
     }
-};
+};*/
 std::vector<std::string> User::usernames, User::defaultUsernames;
 int main() {
     srand(time(NULL));
